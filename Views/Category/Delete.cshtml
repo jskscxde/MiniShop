@@ -1,0 +1,15 @@
+﻿@model MiniShop.Models.Category
+@{
+    ViewData["Title"] = "Удаление категории";
+}
+
+<h2>Удалить категорию?</h2>
+<div class="alert alert-warning">
+    Вы уверены, что хотите удалить категорию <strong>@Model.Name</strong>?
+    <br /><small>Товары из этой категории останутся в магазине, но без категории.</small>
+</div>
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Да, удалить</button>
+    <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+</form>

@@ -1,0 +1,91 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+    margin-bottom: 60px;
+}
+
+.btn-favorite {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    font-size: 1.8rem;
+    color: #ccc; /* Серый цвет, если НЕ в избранном */
+    transition: color 0.2s, transform 0.1s;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+}
+
+    .btn-favorite:hover {
+        transform: scale(1.1);
+    }
+
+    .btn-favorite.active {
+        color: #dc3545 !important; /* Красный цвет, если В избранном */
+    }
+
+/* Кастомная палитра для розового сайта */
+:root {
+    --shop-primary: #d63384; /* Основной розовый */
+    --shop-primary-hover: #b02a6b;
+    --shop-bg-card: #ffffff;
+    --shop-badge-bg: #fce4ec;
+    --shop-badge-text: #880e4f;
+}
+
+/* Переопределяем стандартную синюю кнопку Bootstrap */
+.btn-primary {
+    background-color: var(--shop-primary) !important;
+    border-color: var(--shop-primary) !important;
+}
+
+    .btn-primary:hover {
+        background-color: var(--shop-primary-hover) !important;
+        border-color: var(--shop-primary-hover) !important;
+    }
+
+.btn-outline-primary {
+    color: var(--shop-primary) !important;
+    border-color: var(--shop-primary) !important;
+}
+
+    .btn-outline-primary:hover {
+        background-color: var(--shop-primary) !important;
+        color: #fff !important;
+    }
+
+/* Красивый бейдж для типа товара */
+.badge-type {
+    background-color: var(--shop-badge-bg);
+    color: var(--shop-badge-text);
+    font-weight: 600;
+    border: 1px solid #f8bbd0;
+}
+
+/* Карточка товара */
+.product-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid #f8bbd0;
+}
+
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(214, 51, 132, 0.15);
+    }

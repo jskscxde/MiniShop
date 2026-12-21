@@ -1,0 +1,73 @@
+﻿@model List<MiniShop.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "Пользователи";
+    var userRoles = ViewBag.UserRoles as Dictionary<string, IList<string>>;
+    var allRoles = ViewBag.AllRoles as List<Microsoft.AspNetCore.Identity.IdentityRole>;
+}
+
+<h2>Управление пользователями и ролями</h2>
+<a asp-action="Index" class="btn btn-outline-secondary mb-3">← Назад к заказам</a>
+
+<div class="card mb-4">
+    <div class="card-header">Управление ролями</div>
+    <div class="card-body">
+        <form asp-action="AddRole" method="post" class="d-flex gap-2 mb-3">
+            <input type="text" name="roleName" class="form-control" placeholder="Название новой роли" required />
+            <button type="submit" class="btn btn-success">Добавить роль</button>
+        </form>
+        <div>
+            @foreach (var role in allRoles)
+            {
+                <form asp-action="DeleteRole" method="post" class="d-inline-block me-2 mb-2">
+                    <input type="hidden" name="roleName" value="@role.Name" />
+                    <span class="badge bg-info text-dark p-2 fs-6">
+                        @role.Name
+                        @if (role.Name != "Администратор")
+                        {
+                            <button type="submit" class="btn-close btn-close-white ms-1" style="font-size:0.6em" title="Удалить роль" onclick="return confirm('Удалить роль @role.Name?')"></button>
+                        }
+                    </span>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Имя</th>
+            <th>Email</th>
+            <th>Роли</th>
+            <th>Действия (Роли)</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model)
+        {
+            var roles = userRoles[user.Id];
+            <tr>
+                <td>@user.FullName</td>
+                <td>@user.Email</td>
+                <td>
+                    @foreach (var role in roles)
+                    {
+                        <span class="badge bg-secondary">@role</span>
+                    }
+                </td>
+                <td>
+                    @foreach (var role in allRoles)
+                    {
+                        <form asp-action="ToggleUserRole" method="post" class="d-inline-block me-1">
+                            <input type="hidden" name="userId" value="@user.Id" />
+                            <input type="hidden" name="roleName" value="@role.Name" />
+                            <button type="submit" class="btn btn-sm @(roles.Contains(role.Name) ? "btn-danger" : "btn-outline-primary")">
+                                @(roles.Contains(role.Name) ? "Убрать " + role.Name : "Выдать " + role.Name)
+                            </button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

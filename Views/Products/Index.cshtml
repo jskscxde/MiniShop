@@ -1,0 +1,130 @@
+﻿@model IEnumerable<MiniShop.Models.Product>
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+
+@{
+    ViewData["Title"] = "Каталог";
+}
+
+<div class="bg-shop p-4 rounded">
+
+    <!-- баннер -->
+    <div class="banner-container mb-4 rounded shadow-sm" style="background-image: url('@Url.Content("~/images/banner-bg.jpg")');">
+        <div class="banner-content text-center">
+            <h1 class="display-5 fw-bold text-dark mb-3">Антистресс-игрушки, которые дарят радость</h1>
+            <p class="fs-5 text-muted mb-4">Мягкие, хрустящие и невероятно приятные на ощупь. Каждый сможет найти антистресс себе по душе.</p>
+            <a href="#products" class="btn btn-primary btn-lg px-5 py-3 rounded-pill shadow">Посмотреть товары</a>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Список товаров</h1>
+    </div>
+
+    <!-- Блок фильтрации по категориям -->
+    <div class="mb-3" id="products">
+        <!-- Динамический класс для кнопки "Все товары" -->
+        <a class="btn @(ViewBag.CurrentCategory == null ? "btn-primary" : "btn-outline-primary") me-2 mb-2"
+           href="@Url.Action("Index", new { searchString = ViewBag.CurrentSearch, productType = ViewBag.CurrentProductType })">
+            Все товары
+        </a>
+
+        @foreach (var cat in ViewBag.Categories)
+        {
+            <a class="btn @(ViewBag.CurrentCategory == cat.Id ? "btn-primary" : "btn-outline-primary") me-2 mb-2"
+               href="@Url.Action("Index", new { categoryId = cat.Id, searchString = ViewBag.CurrentSearch, productType = ViewBag.CurrentProductType })">
+                @cat.Name
+            </a>
+        }
+    </div>
+
+    <!-- Блок фильтрации по типу товара -->
+    @if (ViewBag.ProductTypes != null && ViewBag.ProductTypes.Count > 0)
+    {
+        <div class="mb-4">
+            
+            <a class="btn @(string.IsNullOrEmpty(ViewBag.CurrentProductType) ? "btn-dark" : "btn-outline-dark") btn-sm me-2 mb-2"
+               href="@Url.Action("Index", new { categoryId = ViewBag.CurrentCategory, searchString = ViewBag.CurrentSearch })">Все типы</a>
+
+            @foreach (var type in ViewBag.ProductTypes)
+            {
+                <a class="btn @(ViewBag.CurrentProductType == type ? "btn-dark" : "btn-outline-dark") btn-sm me-2 mb-2"
+                   href="@Url.Action("Index", new { categoryId = ViewBag.CurrentCategory, searchString = ViewBag.CurrentSearch, productType = type })">@type</a>
+            }
+        </div>
+    }
+
+    <div class="row">
+        @foreach (var product in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 product-card shadow-sm">
+                    <!-- В Index.cshtml -->
+                    <img src="@product.ImageUrl" class="card-img-top product-image" alt="@product.Name" />
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title fw-bold">@product.Name</h5>
+                        <p class="card-text text-muted small">@product.Description</p>
+
+                        @if (!string.IsNullOrEmpty(product.ProductType))
+                        {
+                            <span class="badge badge-type mb-2 align-self-start">@product.ProductType</span>
+                        }
+
+                        <div class="mb-3 mt-auto">
+                            @if (!product.IsAvailable)
+                            {
+                                <span class="fw-bold text-danger fs-5">Нет в наличии</span>
+                            }
+                            else if (product.HasDiscount)
+                            {
+                                <span class="text-decoration-line-through text-muted me-2">@product.Price ₽</span>
+                                <span class="fw-bold text-danger fs-5">@product.FinalPrice ₽</span>
+                                <span class="badge bg-danger ms-1">-30%</span>
+                                <br />
+                                <small class="text-danger fw-bold">Осталось всего @product.StockQuantity шт!</small>
+                            }
+                            else
+                            {
+                                <span class="fw-bold fs-5">@product.Price ₽</span>
+                            }
+                        </div>
+
+                        <!-- Блок кнопок -->
+                        <div class="d-flex gap-2 align-items-center">
+                            <a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@product.Id">Детали</a>
+
+                            @if (SignInManager.IsSignedIn(User))
+                            {
+                                @if (!User.IsInRole("Администратор") && !User.IsInRole("Модератор"))
+                                {
+                                    @if (product.IsAvailable)
+                                    {
+                                        <button class="btn btn-primary btn-sm btn-add-to-cart"
+                                                data-id="@product.Id"
+                                                data-name="@product.Name"
+                                                data-price="@product.FinalPrice">
+                                            В корзину
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-secondary btn-sm" disabled>Нет в наличии</button>
+                                    }
+
+                                    var favoriteIds = ViewBag.FavoriteIds as List<int> ?? new List<int>();
+                                    var isFavorite = favoriteIds.Contains(product.Id);
+                                    var heartColor = isFavorite ? "#d63384" : "#ccc";
+                                    var heartIcon = isFavorite ? "❤️" : "🤍";
+
+                                    <button class="btn btn-link text-decoration-none btn-favorite p-0 ms-auto" data-id="@product.Id" style="font-size: 1.3rem; color: @heartColor;">
+                                        @heartIcon
+                                    </button>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

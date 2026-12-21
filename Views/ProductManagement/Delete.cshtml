@@ -1,0 +1,14 @@
+﻿@model MiniShop.Models.Product
+@{
+    ViewData["Title"] = "Удаление товара";
+}
+
+<h2>Удалить товар?</h2>
+<div class="alert alert-danger">
+    Вы уверены, что хотите удалить товар <strong>@Model.Name</strong>?
+</div>
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Да, удалить</button>
+    <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+</form>

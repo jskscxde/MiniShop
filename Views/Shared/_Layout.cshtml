@@ -1,0 +1,253 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using MiniShop.Models
+@using MiniShop.Services
+@inject CartService CartService
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Слаймик</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="icon" type="image/png" href="https://i.pinimg.com/736x/43/03/f7/4303f7a8034dec9b2c54d601918741dd.jpg" />
+    <style>
+        .card-img-top {
+            object-fit: cover;
+            height: 200px;
+        }
+
+        /* Основной фон */
+        body {
+            background-color: lightpink;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Контентная часть  */
+        .main-content {
+            flex: 1 0 auto;
+        }
+
+        /* Стили для футера */
+        .footer {
+            flex-shrink: 0;
+            background-color: rgba(255, 255, 255, 0.8) !important; 
+            backdrop-filter: blur(5px); 
+        }
+        .btn-primary {
+            background-color: #d63384 !important;
+            border-color: #d63384 !important;
+        }
+
+            .btn-primary:hover {
+                background-color: #b02a6b !important;
+                border-color: #b02a6b !important;
+            }
+
+        .btn-outline-primary {
+            color: #d63384 !important;
+            border-color: #d63384 !important;
+        }
+
+            .btn-outline-primary:hover {
+                background-color: #d63384 !important;
+                color: #fff !important;
+            }
+
+        .badge-type {
+            background-color: #fce4ec !important;
+            color: #880e4f !important;
+            border: 1px solid #f8bbd0;
+        }
+
+        .product-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 1px solid #f8bbd0 !important;
+        }
+
+            .product-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(214, 51, 132, 0.15) !important;
+            }
+
+        .product-image {
+            width: 100%;
+            height: 220px; 
+            object-fit: cover;
+            object-position: center;
+        }
+
+        /* --- Стили для баннера --- */
+        .banner-container {
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            min-height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 1px solid #f8bbd0; 
+        }
+
+        .banner-content {
+            background-color: rgba(255, 255, 255, 0.85); 
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 700px;
+            backdrop-filter: blur(5px); 
+        }
+
+
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container">
+
+            <!-- Логотип -->
+            <a class="navbar-brand" asp-controller="Products" asp-action="Index">
+                <img src="https://i.pinimg.com/736x/43/03/f7/4303f7a8034dec9b2c54d601918741dd.jpg" alt="Логотип" style="height: 35px; margin-right: 10px; border-radius: 5px;" />
+                Слаймик
+            </a>
+
+          
+            @* <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"> *@
+            @*     <span class="navbar-toggler-icon"></span> *@
+            @* </button> *@
+
+            <!-- Всё остальное содержимое -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+
+                <!--  поиск  -->
+                <form class="d-flex me-auto ms-3" asp-controller="Products" asp-action="Index" method="get">
+                    <input class="form-control me-2" type="search" name="searchString"
+                           placeholder="Поиск товаров..." value="@ViewBag.CurrentSearch" aria-label="Поиск">
+                    <button class="btn btn-outline-dark" type="submit">🔍</button>
+                </form>
+
+                <!-- меню пользователь -->
+                <ul class="navbar-nav ms-auto align-items-center">
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        var user = await UserManager.GetUserAsync(User);
+
+                        if (User.IsInRole("Модератор") || User.IsInRole("Администратор"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-warning" asp-controller="Admin" asp-action="Index">Админ-панель</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Orders" asp-action="MyOrders">📋 Мои заказы</a>
+                            </li>
+
+                            <li class="nav-item me-2">
+                                <a class="btn btn-outline-danger" asp-controller="Favorite" asp-action="Index">❤️ Избранное</a>
+                            </li>
+
+                            <li class="nav-item me-4 pe-2">
+                                <a class="btn btn-outline-dark position-relative" asp-controller="Orders" asp-action="Index">
+                                    Корзина
+                                    <span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                        @(await CartService.GetTotalQuantityAsync())
+                                    </span>
+                                </a>
+                            </li>
+                        }
+
+                        <li class="nav-item dropdown me-3">
+                            <a class="nav-link position-relative text-dark fs-5" href="#" id="notifDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="Уведомления">
+                                🔔
+                                <span id="notif-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="display: none; font-size: 0.65rem;">
+                                    0
+                                </span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="notifDropdown" style="width: 320px; max-height: 400px; overflow-y: auto;">
+                                <li class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom bg-light">
+                                    <strong class="m-0">Уведомления</strong>
+                                    <button class="btn btn-sm btn-link p-0 text-decoration-none" id="mark-all-read">Прочитать все</button>
+                                </li>
+                                <div id="notif-list">
+                                <li class="px-3 py-3 text-center text-muted">Загрузка...</li>
+                </div>
+                </ul>
+                </li>
+
+                <!-- выход -->
+                <li class="nav-item">
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-link nav-link">Выйти</button>
+                    </form>
+                </li>
+                    }
+                    else
+                    {
+                <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Вход</a></li>
+                <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Register">Регистрация</a></li>
+                    }
+            </ul>
+        </div>
+        </div>
+    </nav>
+
+    <!-- Основной контент  -->
+    <div class="container mt-4 main-content">
+        @RenderBody()
+    </div>
+
+    
+    <footer class="footer py-3 border-top">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start mb-2 mb-md-0">
+                    <span class="text-muted">
+                        &copy; @DateTime.Now.Year — <strong>Слаймик</strong>. Все права защищены.
+                    </span>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <a href="mailto:info@slimeek.ru" class="text-decoration-none text-muted me-3">
+                        ✉️ info@slime.ru
+                    </a>
+                    <a href="tel:+79991234567" class="text-decoration-none text-muted me-3">
+                        📞 +7 (999) 123-45-67
+                    </a>
+                    <a asp-controller="Home" asp-action="Privacy" class="text-decoration-none text-muted">
+                        Политика конфиденциальности
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const searchInput = document.querySelector('input[name="searchString"]');
+            if (searchInput) {
+                searchInput.addEventListener('search', function () {
+                    // Если поле очищено (нажата кнопка "x" в браузере)
+                    if (this.value === '') {
+                        // Переходим на главную без параметров
+                        window.location.href = '/Products/Index';
+                    }
+                });
+            }
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script src="~/js/cart.js"></script>
+    <script src="~/js/notifications.js"></script>
+    <script src="~/js/favorite.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,46 @@
+﻿@model List<MiniShop.Models.Order>
+@{
+    ViewData["Title"] = "Мои заказы";
+}
+
+<h2>История ваших заказов</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">У вас пока нет оформленных заказов.</div>
+}
+else
+{
+    <div class="accordion" id="ordersAccordion">
+        @foreach (var order in Model)
+        {
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="heading-@order.Id">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-@order.Id">
+                        <strong>Заказ №@order.Id</strong> от @order.CreatedAt.ToLocalTime().ToString("g")
+                        <span class="badge bg-primary ms-3">@order.TotalAmount.ToString("C0")</span>
+                        <span class="badge @(order.Status == "Выполнен" ? "bg-success" : order.Status == "Отменен" ? "bg-danger" : "bg-warning text-dark") ms-2">
+                            @order.Status
+                        </span>
+                    </button>
+                </h2>
+                <div id="collapse-@order.Id" class="accordion-collapse collapse" data-bs-parent="#ordersAccordion">
+                    <div class="accordion-body">
+                        <p><strong>Адрес:</strong> @order.DeliveryAddress</p>
+                        @if (!string.IsNullOrEmpty(order.Comment))
+                        {
+                            <p><strong>Ваш комментарий:</strong> <em>@order.Comment</em></p>
+                        }
+                        <h6>Состав заказа:</h6>
+                        <ul>
+                            @foreach (var item in order.Items)
+                            {
+                                <li>@item.ProductName — @item.Quantity шт. x @item.Price.ToString("C0")</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
